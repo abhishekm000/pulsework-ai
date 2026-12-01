@@ -1,4 +1,4 @@
- 
+
 import { useState } from "react";
 
 function Navbar({ onLogin, onCreateTask }) {
@@ -14,20 +14,8 @@ function Navbar({ onLogin, onCreateTask }) {
         {/* LOGO */}
         <a href="/" className="flex items-center gap-3">
 
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#FA8112] to-[#F5E7C6] flex items-center justify-center">
-
-            <svg
-              viewBox="0 0 24 24"
-              width="27"
-              height="27"
-              fill="none"
-              stroke="#222222"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            >
-              <path d="M2 12h4l3-8 5 16 3-8h5" />
-            </svg>
-
+          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#FA8112] to-[#F5B34C] flex items-center justify-center text-white text-2xl font-extrabold">
+            P
           </div>
 
           <span className="text-2xl font-extrabold tracking-tight text-[#222222]">
@@ -62,17 +50,12 @@ function Navbar({ onLogin, onCreateTask }) {
 
           <button
             onClick={onLogin}
-            className="font-bold text-[#222222] hover:text-[#FA8112] transition"
+            className="px-6 py-3 rounded-full bg-gradient-to-r from-[#FA8112] to-[#F5B34C] text-[#222222] font-bold shadow-md hover:shadow-lg hover:-translate-y-1 transition duration-300"
           >
             Login
           </button>
 
-          <button
-            onClick={onCreateTask}
-            className="px-6 py-3 rounded-full bg-gradient-to-r from-[#FA8112] to-[#F5B34C] text-[#222222] font-bold shadow-md hover:shadow-lg hover:-translate-y-1 transition duration-300"
-          >
-            Create Task ↗
-          </button>
+        
 
         </div>
 

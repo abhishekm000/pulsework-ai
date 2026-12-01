@@ -1,12 +1,19 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { createMockTask } from "../services/mockApiService";
 
 const fieldClassName =
   "mt-2 w-full rounded-xl border border-[#222222]/15 bg-white px-4 py-3 text-[#222222] outline-none transition placeholder:text-[#222222]/40 focus:border-[#FA8112] focus:ring-2 focus:ring-[#FA8112]/20";
 
-function NewTask() {
+function NewTask({ onTaskCreated, onGoToDashboard }) {
+  const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState(null);
+  const [createdTask, setCreatedTask] = useState(null);
+
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm({
     defaultValues: {
@@ -15,8 +22,21 @@ function NewTask() {
     },
   });
 
-  const onSubmit = (taskData) => {
-    console.log("New task:", taskData);
+  const onSubmit = async (taskData) => {
+    setSubmitting(true);
+    setApiError(null);
+    setCreatedTask(null);
+
+    try {
+      const savedTask = await createMockTask(taskData);
+      setCreatedTask(savedTask);
+      onTaskCreated?.(savedTask);
+      reset({ priority: "Medium", status: "To do" });
+    } catch (err) {
+      setApiError(err.message || "Failed to create task via Mock API.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const errorMessage = (message) => (
@@ -36,9 +56,45 @@ function NewTask() {
             Create a new task
           </h1>
           <p className="mt-3 text-[#222222]/65">
-            Add the details below to organize and assign your work.
+            Add the details below to create a task via the Mock REST API.
           </p>
         </header>
+
+        {apiError && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-medium text-red-700"
+          >
+            {apiError}
+          </div>
+        )}
+
+        {createdTask && (
+          <div
+            role="status"
+            className="mb-6 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div className="text-sm text-green-800">
+              <p className="font-bold">
+                Task created via Mock API (ID #{createdTask.id})
+              </p>
+              <p className="mt-1">
+                "{createdTask.name}" assigned to {createdTask.employee} is now
+                in your dashboard.
+              </p>
+            </div>
+
+            {onGoToDashboard && (
+              <button
+                type="button"
+                onClick={onGoToDashboard}
+                className="shrink-0 rounded-xl bg-green-700 px-4 py-2 text-xs font-bold text-white hover:bg-green-800 transition"
+              >
+                View in Dashboard →
+              </button>
+            )}
+          </div>
+        )}
 
         <form
           onSubmit={handleSubmit(onSubmit)}
@@ -144,9 +200,10 @@ function NewTask() {
           <div className="mt-8 flex justify-end border-t border-[#222222]/10 pt-6">
             <button
               type="submit"
-              className="w-full rounded-full bg-gradient-to-r from-[#FA8112] to-[#F5B34C] px-8 py-3.5 font-bold text-[#222222] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg sm:w-auto"
+              disabled={submitting}
+              className="w-full rounded-full bg-gradient-to-r from-[#FA8112] to-[#F5B34C] px-8 py-3.5 font-bold text-[#222222] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60 sm:w-auto"
             >
-              Create task
+              {submitting ? "Creating task..." : "Create task"}
             </button>
           </div>
         </form>

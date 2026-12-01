@@ -1,0 +1,84 @@
+function DashboardHeader({
+  activePage,
+  onCreateTask,
+  searchQuery = "",
+  onSearchChange,
+}) {
+  return (
+    <header className="w-full bg-white border-b border-[#F5E7C6] px-6 md:px-10 py-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* LEFT SIDE */}
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold text-[#222222]">
+            {activePage}
+          </h1>
+
+          <p className="text-gray-500 mt-1 text-sm">
+            Welcome to your Pulsework AI workspace.
+          </p>
+        </div>
+
+        {/* RIGHT SIDE */}
+        <div className="flex items-center gap-4">
+          {/* SEARCH */}
+          <div className="hidden sm:flex items-center bg-[#FAF3E1] rounded-xl px-4 py-3 gap-2">
+            <span className="text-gray-500">⌕</span>
+
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange?.(e.target.value)}
+              placeholder="Search tasks or team..."
+              className="bg-transparent outline-none text-sm w-44"
+              aria-label="Search tasks or team"
+            />
+
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange?.("")}
+                className="text-xs font-bold text-gray-500 hover:text-[#222222]"
+                aria-label="Clear search"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          {/* NOTIFICATION */}
+          <button
+            type="button"
+            className="relative w-11 h-11 rounded-xl bg-[#FAF3E1] hover:bg-[#F5E7C6] transition flex items-center justify-center text-xl"
+            aria-label="Notifications"
+          >
+            ♧
+            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FA8112]"></span>
+          </button>
+
+          {/* PROFILE */}
+          <div className="flex items-center gap-3 border-l border-gray-200 pl-4">
+            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#FA8112] to-[#f5a623] flex items-center justify-center text-white font-bold">
+              U
+            </div>
+
+            <div className="hidden sm:block">
+              <p className="font-bold text-sm text-[#222222]">User</p>
+
+              <p className="text-xs text-gray-500">Workspace Member</p>
+            </div>
+          </div>
+
+          {/* CREATE TASK */}
+          <button
+            onClick={onCreateTask}
+            className="bg-gradient-to-r from-[#FA8112] to-[#f5a623] text-white font-semibold px-5 py-3 rounded-xl hover:opacity-90 transition shadow-md"
+          >
+            + <span className="hidden sm:inline">Create Task</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}11
+
+export default DashboardHeader;
