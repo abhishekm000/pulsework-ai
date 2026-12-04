@@ -3,11 +3,16 @@ const bcrypt = require("bcryptjs");
 
 const userSchema = new mongoose.Schema(
   {
+    name: {
+      type: String,
+      trim: true,
+      minlength: [2, "Name must be at least 2 characters"],
+      maxlength: [100, "Name cannot exceed 100 characters"],
+    },
     fullName: {
       type: String,
-      required: [true, "Full name is required"],
       trim: true,
-      minlength: [3, "Full name must be at least 3 characters"],
+      minlength: [2, "Full name must be at least 2 characters"],
       maxlength: [100, "Full name cannot exceed 100 characters"],
     },
     email: {
@@ -24,13 +29,25 @@ const userSchema = new mongoose.Schema(
       minlength: [8, "Password must be at least 8 characters"],
       select: false,
     },
+    profileImage: {
+      type: String,
+      default: "",
+    },
+    profileImagePublicId: {
+      type: String,
+      default: "",
+    },
     role: {
       type: String,
       enum: {
-        values: ["Admin", "Manager", "Member", "Employee"],
-        message: "Role must be Admin, Manager, Member, or Employee",
+        values: ["user", "admin", "Admin", "Manager", "Member", "Employee"],
+        message: "Role must be user, admin, Admin, Manager, Member, or Employee",
       },
-      default: "Member",
+      default: "user",
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
     },
   },
   {
@@ -52,9 +69,22 @@ const userSchema = new mongoose.Schema(
   }
 );
 
+userSchema.pre("validate", function () {
+  if (!this.fullName && this.name) {
+    this.fullName = this.name;
+  }
+  if (!this.name && this.fullName) {
+    this.name = this.fullName;
+  }
+  if (!this.name && !this.fullName) {
+    this.invalidate("name", "Name is required");
+  }
+});
+
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
-  const salt = await bcrypt.genSalt(10);
+  if (/^\$2[aby]\$\d{2}\$/.test(this.password)) return;
+  const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
 });
 

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { login } from "../services/authService";
 
 const loginSchema = z.object({
   email: z
@@ -18,6 +19,7 @@ const loginSchema = z.object({
 function Login({ onRegister, onLoginSuccess }) {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
+  const [apiError, setApiError] = useState(null);
 
   const {
     register,
@@ -28,14 +30,18 @@ function Login({ onRegister, onLoginSuccess }) {
     resolver: zodResolver(loginSchema),
   });
 
-  const onSubmit = (data) => {
-    console.log("Login form validation successful");
-
-    // Demo login: connect backend authentication here later.
-    alert("Login successful!");
-
-    reset();
-    onLoginSuccess();
+  const onSubmit = async (data) => {
+    setApiError(null);
+    try {
+      await login(data);
+      reset();
+      onLoginSuccess();
+    } catch (error) {
+      setApiError(
+        error.response?.data?.message ||
+          "Unable to sign in. Check your connection and try again."
+      );
+    }
   };
 
   return (
@@ -53,6 +59,15 @@ function Login({ onRegister, onLoginSuccess }) {
           <p className="text-gray-500 mb-8">
             Sign in to continue to Pulsework AI.
           </p>
+
+          {apiError && (
+            <div
+              role="alert"
+              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+            >
+              {apiError}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
 

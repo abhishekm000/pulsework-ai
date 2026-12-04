@@ -135,7 +135,9 @@ export async function createMockTask(taskInput) {
     : formatDueDate(1);
 
   return {
-    id: response.data.id || Date.now(),
+    id: Date.now(),
+    apiId: response.data.id || 201,
+    isLocal: true,
     name: capitalize(taskInput.title),
     employee: taskInput.assignee,
     priority: taskInput.priority === "Urgent" ? "High" : taskInput.priority || "Medium",

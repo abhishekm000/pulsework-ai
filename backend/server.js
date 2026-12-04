@@ -2,11 +2,15 @@ const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const express = require("express");
+const cookieParser = require("cookie-parser");
 
 const employeeRoutes = require("./routes/employeeRoutes");
 const taskRoutes = require("./routes/taskRoutes");
 const userRoutes = require("./routes/userRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
+const authRoutes = require("./routes/authRoutes");
+const adminUserRoutes = require("./routes/adminUserRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 const helmetConfig = require("./config/helmetConfig");
 const corsConfig = require("./config/corsConfig");
@@ -24,8 +28,9 @@ connectDB();
 app.use(helmetConfig);
 app.use(corsConfig);
 
-// Body parsing & input sanitization
+// Body parsing, cookies & input sanitization
 app.use(express.json({ limit: "1mb" }));
+app.use(cookieParser());
 app.use(sanitizeInputs);
 
 // Serve uploaded files
@@ -48,6 +53,13 @@ app.use("/users", userRoutes);
 
 // File upload routes
 app.use("/api/upload", uploadRoutes);
+
+// Authentication & Admin user management routes
+app.use("/api/auth", authRoutes);
+app.use("/api/admin/users", adminUserRoutes);
+
+// AI routes
+app.use("/api/ai", aiRoutes);
 
 // 404 fallback
 app.use((req, res) => {

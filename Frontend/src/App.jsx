@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import Navbar from "./components/Navbar";
@@ -14,11 +13,6 @@ import Dashboard from "./components/dashboard/Dashboard";
 
 function App() {
   const [currentPage, setCurrentPage] = useState("home");
-  const [createdTasks, setCreatedTasks] = useState([]);
-
-  const handleTaskCreated = (newTask) => {
-    setCreatedTasks((prev) => [newTask, ...prev]);
-  };
 
   // HOME PAGE
   if (currentPage === "home") {
@@ -70,9 +64,7 @@ function App() {
           ← Back to Home
         </button>
 
-        <Register
-          onLogin={() => setCurrentPage("login")}
-        />
+        <Register onLogin={() => setCurrentPage("login")} />
       </>
     );
   }
@@ -81,7 +73,6 @@ function App() {
   if (currentPage === "dashboard") {
     return (
       <Dashboard
-        createdTasks={createdTasks}
         onCreateTask={() => setCurrentPage("newTask")}
         onLogout={() => setCurrentPage("home")}
       />
@@ -99,10 +90,7 @@ function App() {
           ← Back to Dashboard
         </button>
 
-        <NewTask
-          onTaskCreated={handleTaskCreated}
-          onGoToDashboard={() => setCurrentPage("dashboard")}
-        />
+        <NewTask onGoToDashboard={() => setCurrentPage("dashboard")} />
       </>
     );
   }

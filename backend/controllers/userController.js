@@ -2,7 +2,7 @@ const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const { pickAllowedFields } = require("../middleware/sanitizeMiddleware");
 
-const ALLOWED_CREATE_FIELDS = ["fullName", "email", "password", "role"];
+const ALLOWED_CREATE_FIELDS = ["fullName", "email", "password"];
 const ALLOWED_UPDATE_FIELDS = ["fullName", "email", "password", "role"];
 
 // GET /users - Retrieve all users (without password)
@@ -32,7 +32,7 @@ const getUserById = async (req, res, next) => {
 const createUser = async (req, res, next) => {
   try {
     const payload = pickAllowedFields(req.body, ALLOWED_CREATE_FIELDS);
-    const user = new User(payload);
+    const user = new User({ ...payload, role: "Member" });
     const savedUser = await user.save();
 
     // toJSON transform strips password automatically

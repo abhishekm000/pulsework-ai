@@ -1,17 +1,16 @@
-
 function Sidebar({ activePage, onNavigate, onLogout }) {
   const menuItems = [
     { name: "Dashboard", icon: "▦" },
     { name: "My Tasks", icon: "✓" },
-    { name: "Projects", icon: "▣" },
+    { name: "AI Assistant", icon: "✦" },
     { name: "Team", icon: "♧" },
+    { name: "Employees", icon: "▣" },
     { name: "Analytics", icon: "▥" },
     { name: "Settings", icon: "⚙" },
   ];
 
   return (
     <aside className="w-64 min-h-screen bg-[#222222] text-white flex flex-col p-6">
-
       {/* LOGO */}
       <div className="flex items-center gap-3 mb-12">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FA8112] to-[#f5a623] flex items-center justify-center text-xl font-bold">
@@ -53,7 +52,6 @@ function Sidebar({ activePage, onNavigate, onLogout }) {
         <span>↪</span>
         <span>Logout</span>
       </button>
-
     </aside>
   );
 }

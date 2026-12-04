@@ -1,6 +1,10 @@
 const cors = require("cors");
 
-const allowedOrigin = process.env.CORS_ORIGIN || "http://localhost:5173";
+const allowedOrigin =
+  process.env.CLIENT_URL ||
+  process.env.CORS_ORIGIN ||
+  process.env.FRONTEND_ORIGIN ||
+  "http://localhost:5173";
 
 const corsConfig = cors({
   origin: (origin, callback) => {
@@ -12,8 +16,9 @@ const corsConfig = cors({
     corsError.status = 403;
     return callback(corsError);
   },
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
 });
 
 module.exports = corsConfig;

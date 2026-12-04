@@ -1,6 +1,7 @@
 function DashboardHeader({
   activePage,
   onCreateTask,
+  onBackHome,
   searchQuery = "",
   onSearchChange,
 }) {
@@ -8,14 +9,27 @@ function DashboardHeader({
     <header className="w-full bg-white border-b border-[#F5E7C6] px-6 md:px-10 py-5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* LEFT SIDE */}
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-[#222222]">
-            {activePage}
-          </h1>
+        <div className="flex items-center gap-4">
+          {onBackHome && (
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="px-4 py-2.5 rounded-xl bg-[#FAF3E1] hover:bg-[#F5E7C6] text-sm font-semibold text-[#222222] transition shrink-0"
+              aria-label="Back to Home"
+            >
+              ← Back
+            </button>
+          )}
 
-          <p className="text-gray-500 mt-1 text-sm">
-            Welcome to your Pulsework AI workspace.
-          </p>
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold text-[#222222]">
+              {activePage}
+            </h1>
+
+            <p className="text-gray-500 mt-1 text-sm">
+              Welcome to your Pulsework AI workspace.
+            </p>
+          </div>
         </div>
 
         {/* RIGHT SIDE */}
@@ -79,6 +93,6 @@ function DashboardHeader({
       </div>
     </header>
   );
-}11
+}
 
 export default DashboardHeader;
