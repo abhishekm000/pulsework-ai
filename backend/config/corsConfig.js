@@ -1,15 +1,32 @@
 const cors = require("cors");
 
-const allowedOrigin =
-  process.env.CLIENT_URL ||
-  process.env.CORS_ORIGIN ||
-  process.env.FRONTEND_ORIGIN ||
-  "http://localhost:5173";
+const rawOrigins = [
+  process.env.CLIENT_URL,
+  process.env.CORS_ORIGIN,
+  process.env.FRONTEND_ORIGIN,
+  "http://localhost:5173",
+]
+  .filter(Boolean)
+  .join(",");
+
+const allowedOrigins = [
+  ...new Set(
+    rawOrigins
+      .split(",")
+      .map((o) => o.trim().replace(/\/+$/, ""))
+      .filter(Boolean)
+  ),
+];
+
+const isOriginAllowed = (origin) => {
+  if (!origin) return true;
+  const normalized = origin.replace(/\/+$/, "");
+  return allowedOrigins.includes(normalized);
+};
 
 const corsConfig = cors({
   origin: (origin, callback) => {
-    // Allow non-browser requests (like Postman/curl with no Origin) and the authorized frontend origin
-    if (!origin || origin === allowedOrigin) {
+    if (isOriginAllowed(origin)) {
       return callback(null, true);
     }
     const corsError = new Error(`CORS policy blocked origin: ${origin}`);
@@ -17,8 +34,10 @@ const corsConfig = cors({
     return callback(corsError);
   },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  allowedHeaders: ["Content-Type", "Authorization", "x-timezone"],
   credentials: true,
 });
 
 module.exports = corsConfig;
+module.exports.allowedOrigins = allowedOrigins;
+module.exports.isOriginAllowed = isOriginAllowed;

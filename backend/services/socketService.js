@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const Team = require("../models/Team");
 const { isAdminRole } = require("../config/permissions");
+const { isOriginAllowed } = require("../config/corsConfig");
 
 let io = null;
 
@@ -20,15 +21,14 @@ const parseCookies = (cookieHeader = "") => {
 };
 
 const initSocket = (httpServer) => {
-  const allowedOrigin =
-    process.env.CLIENT_URL ||
-    process.env.CORS_ORIGIN ||
-    process.env.FRONTEND_ORIGIN ||
-    "http://localhost:5173";
-
   io = new Server(httpServer, {
     cors: {
-      origin: allowedOrigin,
+      origin: (origin, callback) => {
+        if (isOriginAllowed(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error(`Socket CORS blocked origin: ${origin}`));
+      },
       credentials: true,
       methods: ["GET", "POST"],
     },

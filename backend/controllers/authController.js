@@ -82,11 +82,12 @@ const formatAuthUser = (user) => ({
 // Set JWT & Refresh Token in HttpOnly cookies
 const setAuthCookies = (res, accessToken, refreshToken) => {
   const isProd = process.env.NODE_ENV === "production";
+  const sameSiteMode = isProd ? "none" : "lax";
 
   res.cookie("token", accessToken, {
     httpOnly: true,
     secure: isProd,
-    sameSite: "lax",
+    sameSite: sameSiteMode,
     maxAge: 24 * 60 * 60 * 1000,
   });
 
@@ -94,7 +95,7 @@ const setAuthCookies = (res, accessToken, refreshToken) => {
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: isProd,
-      sameSite: "lax",
+      sameSite: sameSiteMode,
       path: "/api/auth",
       maxAge: REFRESH_TTL_MS,
     });
@@ -103,11 +104,12 @@ const setAuthCookies = (res, accessToken, refreshToken) => {
 
 const clearAuthCookies = (res) => {
   const isProd = process.env.NODE_ENV === "production";
-  res.clearCookie("token", { httpOnly: true, secure: isProd, sameSite: "lax" });
+  const sameSiteMode = isProd ? "none" : "lax";
+  res.clearCookie("token", { httpOnly: true, secure: isProd, sameSite: sameSiteMode });
   res.clearCookie("refreshToken", {
     httpOnly: true,
     secure: isProd,
-    sameSite: "lax",
+    sameSite: sameSiteMode,
     path: "/api/auth",
   });
 };

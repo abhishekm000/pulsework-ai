@@ -32,6 +32,9 @@ const errorHandler = require("./middleware/errorHandler");
 const app = express();
 const port = process.env.PORT || 3000;
 
+// Trust Render / reverse-proxy headers for rate limiting & secure cookies
+app.set("trust proxy", 1);
+
 // Connect to MongoDB Atlas (pulseworksDB)
 connectDB();
 
@@ -50,7 +53,11 @@ app.use(requestLogger);
 // Serve uploaded files
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// Health check
+// Health check (Render default `/` and `/api/health`)
+app.get("/", (_req, res) => {
+  res.status(200).json({ status: "ok", service: "pulseworks-backend" });
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", database: "pulseworksDB" });
 });
@@ -95,8 +102,8 @@ if (require.main === module) {
   const server = http.createServer(app);
   initSocket(server);
 
-  server.listen(port, () => {
-    console.log(`Server & Socket.IO running on http://localhost:${port}`);
+  server.listen(port, "0.0.0.0", () => {
+    console.log(`Server & Socket.IO running on http://0.0.0.0:${port}`);
   });
   // Run automation engine every 15 minutes in background
   setInterval(() => {
