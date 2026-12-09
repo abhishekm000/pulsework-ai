@@ -11,6 +11,24 @@ const api = axios.create({
 
 export const BACKEND_ORIGIN = BASE_URL.replace(/\/api\/?$/, "");
 
+export const setStoredToken = (token) => {
+  if (token) {
+    localStorage.setItem("pw_access_token", token);
+  } else {
+    localStorage.removeItem("pw_access_token");
+  }
+};
+
+export const getStoredToken = () => localStorage.getItem("pw_access_token");
+
+api.interceptors.request.use((config) => {
+  const token = getStoredToken();
+  if (token && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 let isRefreshing = false;
 let failedQueue = [];
 
@@ -50,10 +68,14 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await api.post("/auth/refresh");
+        const refreshRes = await api.post("/auth/refresh");
+        if (refreshRes.data?.token) {
+          setStoredToken(refreshRes.data.token);
+        }
         processQueue(null);
         return api(originalRequest);
       } catch (refreshError) {
+        setStoredToken(null);
         processQueue(refreshError);
         return Promise.reject(refreshError);
       } finally {

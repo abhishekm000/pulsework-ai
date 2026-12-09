@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import * as authService from "../services/authService";
 import { connectSocket, disconnectSocket } from "../services/socketService";
+import { setStoredToken } from "../config/api";
 
 const AuthContext = createContext(null);
 
@@ -35,12 +36,14 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     const data = await authService.login(credentials);
+    if (data.token) setStoredToken(data.token);
     setUser(data.user || null);
     return data;
   };
 
   const register = async (payload) => {
     const data = await authService.registerUser(payload);
+    if (data.token) setStoredToken(data.token);
     setUser(data.user || null);
     return data;
   };
@@ -51,6 +54,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Clear client state even if server cookie already expired
     } finally {
+      setStoredToken(null);
       setUser(null);
     }
   };
