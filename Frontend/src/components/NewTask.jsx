@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createTask } from "../services/taskService";
-import { getUsers } from "../services/userService";
+import { getAdminEmployees } from "../services/adminService";
 import { generateTaskSummary } from "../services/aiService";
 import { taskSchema } from "../schemas/validationSchemas";
+import { useAuth } from "../context/AuthContext";
 import api from "../config/api";
 import FileUpload from "./FileUpload";
 
@@ -13,7 +14,8 @@ const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const fieldClassName =
   "mt-2 w-full rounded-xl border border-[#222222]/15 bg-white px-4 py-3 text-[#222222] outline-none transition placeholder:text-[#222222]/40 focus:border-[#FA8112] focus:ring-2 focus:ring-[#FA8112]/20";
 
-function NewTask({ onGoToDashboard }) {
+function NewTask({ onGoToDashboard, onTaskCreated }) {
+  const { user, isAdmin } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState(null);
   const [createdTask, setCreatedTask] = useState(null);
@@ -37,7 +39,7 @@ function NewTask({ onGoToDashboard }) {
     defaultValues: {
       title: "",
       description: "",
-      assignedTo: "",
+      assignedTo: isAdmin ? "" : user?.name || user?.email || "",
       priority: "Medium",
       dueDate: "",
       status: "Pending",
@@ -45,10 +47,15 @@ function NewTask({ onGoToDashboard }) {
   });
 
   useEffect(() => {
+    if (!isAdmin) {
+      setValue("assignedTo", user?.name || user?.email || "");
+      return;
+    }
+
     let active = true;
-    getUsers()
-      .then((list) => {
-        if (active) setUsers(list);
+    getAdminEmployees({ limit: 100 })
+      .then((res) => {
+        if (active) setUsers((res.users || []).filter((u) => u.role === "user"));
       })
       .catch(() => {
         // Users dropdown suggestions are optional
@@ -57,7 +64,7 @@ function NewTask({ onGoToDashboard }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isAdmin, user, setValue]);
 
   const onSubmit = async (taskData) => {
     if (attachedFile && attachedFile.size > MAX_FILE_SIZE) {
@@ -91,7 +98,12 @@ function NewTask({ onGoToDashboard }) {
       setCreatedTask(savedTask);
       setAiSummary("");
       setAiError(null);
-      reset({ priority: "Medium", status: "Pending" });
+      reset({
+        priority: "Medium",
+        status: "Pending",
+        assignedTo: isAdmin ? "" : user?.name || user?.email || "",
+      });
+      onTaskCreated?.(savedTask);
     } catch (err) {
       setApiError(
         err.response?.data?.message ||
@@ -278,26 +290,37 @@ function NewTask({ onGoToDashboard }) {
 
             <div>
               <label htmlFor="assignedTo" className="font-semibold">
-                Assigned employee / user{" "}
+                {isAdmin ? "Assign to Employee" : "Assigned To (Self)"}{" "}
                 <span className="text-[#FA8112]">*</span>
               </label>
-              <input
-                id="assignedTo"
-                type="text"
-                list="pulsework-users"
-                placeholder="Enter employee or user name"
-                className={fieldClassName}
-                aria-invalid={Boolean(errors.assignedTo)}
-                {...register("assignedTo", {
-                  required: "Enter the assigned employee or user.",
-                })}
-              />
-              {users.length > 0 && (
-                <datalist id="pulsework-users">
-                  {users.map((user) => (
-                    <option key={user._id} value={user.fullName} />
+              {isAdmin && users.length > 0 ? (
+                <select
+                  id="assignedTo"
+                  className={fieldClassName}
+                  aria-invalid={Boolean(errors.assignedTo)}
+                  {...register("assignedTo", {
+                    required: "Select an employee.",
+                  })}
+                >
+                  <option value="">-- Select Employee --</option>
+                  {users.map((u) => (
+                    <option key={u._id} value={u.name || u.fullName || u.email}>
+                      {u.name || u.fullName} ({u.email})
+                    </option>
                   ))}
-                </datalist>
+                </select>
+              ) : (
+                <input
+                  id="assignedTo"
+                  type="text"
+                  readOnly={!isAdmin}
+                  placeholder={isAdmin ? "Enter employee name or email" : ""}
+                  className={`${fieldClassName} ${!isAdmin ? "bg-gray-100 cursor-not-allowed" : ""}`}
+                  aria-invalid={Boolean(errors.assignedTo)}
+                  {...register("assignedTo", {
+                    required: "Enter the assigned employee or user.",
+                  })}
+                />
               )}
               {errors.assignedTo && errorMessage(errors.assignedTo.message)}
             </div>

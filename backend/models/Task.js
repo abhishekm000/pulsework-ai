@@ -21,11 +21,28 @@ const taskSchema = new mongoose.Schema(
       trim: true,
       maxlength: [100, "Assigned name cannot exceed 100 characters"],
     },
+    assignedUserId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
+    createdByRole: {
+      type: String,
+      enum: ["admin", "super_admin", "user"],
+      default: "user",
+    },
     priority: {
       type: String,
       enum: {
-        values: ["Low", "Medium", "High"],
-        message: "Priority must be Low, Medium, or High",
+        values: ["Low", "Medium", "High", "Urgent"],
+        message: "Priority must be Low, Medium, High, or Urgent",
       },
       default: "Medium",
     },
@@ -36,10 +53,63 @@ const taskSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: {
-        values: ["Pending", "In Progress", "Completed"],
-        message: "Status must be Pending, In Progress, or Completed",
+        values: [
+          "Pending",
+          "To Do",
+          "In Progress",
+          "Under Review",
+          "Completed",
+          "On Hold",
+        ],
+        message:
+          "Status must be Pending, To Do, In Progress, Under Review, Completed, or On Hold",
       },
       default: "Pending",
+    },
+    tags: {
+      type: [String],
+      default: [],
+    },
+    completionPercentage: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 0,
+    },
+    projectId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Project",
+      default: null,
+      index: true,
+    },
+    teamId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Team",
+      default: null,
+      index: true,
+    },
+    teamName: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    subtasks: {
+      type: [
+        {
+          title: { type: String, required: true, trim: true, maxlength: 150 },
+          completed: { type: Boolean, default: false },
+        },
+      ],
+      default: [],
+    },
+    isRecurring: {
+      type: Boolean,
+      default: false,
+    },
+    recurrenceInterval: {
+      type: String,
+      enum: ["none", "daily", "weekly", "monthly"],
+      default: "none",
     },
   },
   {

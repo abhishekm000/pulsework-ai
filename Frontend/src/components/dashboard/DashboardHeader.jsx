@@ -4,7 +4,21 @@ function DashboardHeader({
   onBackHome,
   searchQuery = "",
   onSearchChange,
+  user = null,
 }) {
+  const displayName = user?.name || user?.fullName || "User";
+  const initials = displayName
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  const roleLabel =
+    user?.role === "super_admin"
+      ? "Super Admin"
+      : user?.role === "admin"
+      ? "Administrator"
+      : "Workspace Member";
   return (
     <header className="w-full bg-white border-b border-[#F5E7C6] px-6 md:px-10 py-5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -71,14 +85,22 @@ function DashboardHeader({
 
           {/* PROFILE */}
           <div className="flex items-center gap-3 border-l border-gray-200 pl-4">
-            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#FA8112] to-[#f5a623] flex items-center justify-center text-white font-bold">
-              U
-            </div>
+            {user?.profileImage ? (
+              <img
+                src={user.profileImage}
+                alt={displayName}
+                className="w-11 h-11 rounded-full object-cover border border-[#F5E7C6]"
+              />
+            ) : (
+              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#FA8112] to-[#f5a623] flex items-center justify-center text-white font-bold">
+                {initials}
+              </div>
+            )}
 
             <div className="hidden sm:block">
-              <p className="font-bold text-sm text-[#222222]">User</p>
+              <p className="font-bold text-sm text-[#222222]">{displayName}</p>
 
-              <p className="text-xs text-gray-500">Workspace Member</p>
+              <p className="text-xs text-gray-500">{roleLabel}</p>
             </div>
           </div>
 

@@ -2,23 +2,22 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { createUser } from "../services/userService";
+import { useAuth } from "../context/AuthContext";
 
 const registerSchema = z
   .object({
     fullName: z.string().min(3, "Name must contain at least 3 characters"),
-
     email: z
       .string()
       .min(1, "Email is required")
       .email("Enter a valid email address"),
-
     password: z
       .string()
       .min(8, "Password must contain at least 8 characters")
       .regex(/[A-Z]/, "Include at least one uppercase letter")
-      .regex(/[0-9]/, "Include at least one number"),
-
+      .regex(/[a-z]/, "Include at least one lowercase letter")
+      .regex(/[0-9]/, "Include at least one number")
+      .regex(/[^A-Za-z0-9]/, "Include at least one special character"),
     confirmPassword: z.string().min(1, "Please confirm your password"),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -26,9 +25,11 @@ const registerSchema = z
     path: ["confirmPassword"],
   });
 
-function Register({ onLogin }) {
+function Register({ onLogin, onRegisterSuccess }) {
+  const { register: registerAccount } = useAuth();
   const [apiError, setApiError] = useState(null);
   const [successMsg, setSuccessMsg] = useState(null);
+  const [profileFile, setProfileFile] = useState(null);
 
   const {
     register,
@@ -50,15 +51,28 @@ function Register({ onLogin }) {
     setSuccessMsg(null);
 
     try {
-      await createUser({
-        fullName: data.fullName,
-        email: data.email,
-        password: data.password,
-        role: "Member",
-      });
+      let payload;
+      if (profileFile) {
+        payload = new FormData();
+        payload.append("name", data.fullName.trim());
+        payload.append("email", data.email.trim());
+        payload.append("password", data.password);
+        payload.append("profileImage", profileFile);
+      } else {
+        payload = {
+          name: data.fullName.trim(),
+          email: data.email.trim(),
+          password: data.password,
+        };
+      }
 
-      setSuccessMsg("Account created in MongoDB! You can now sign in.");
+      await registerAccount(payload);
+      setSuccessMsg("Account created! Redirecting to your workspace...");
       reset();
+      setProfileFile(null);
+      if (onRegisterSuccess) {
+        onRegisterSuccess();
+      }
     } catch (err) {
       setApiError(
         err.response?.data?.message ||
@@ -72,8 +86,7 @@ function Register({ onLogin }) {
       <div className="w-full max-w-6xl grid md:grid-cols-2 bg-white rounded-[30px] overflow-hidden shadow-2xl">
         {/* REGISTRATION FORM */}
         <div className="p-8 sm:p-12 lg:p-14">
-          {/* LOGO */}
-          <a href="/" className="flex items-center gap-3 mb-9">
+          <div className="flex items-center gap-3 mb-9">
             <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#FA8112] to-[#F5E7C6] flex items-center justify-center">
               <svg
                 viewBox="0 0 24 24"
@@ -90,9 +103,8 @@ function Register({ onLogin }) {
             <span className="text-2xl font-extrabold text-[#222222]">
               pulsework<span className="text-[#FA8112]">.</span>ai
             </span>
-          </a>
+          </div>
 
-          {/* HEADING */}
           <p className="text-sm font-bold tracking-widest text-[#FA8112]">
             GET STARTED
           </p>
@@ -124,85 +136,83 @@ function Register({ onLogin }) {
             </div>
           )}
 
-          {/* FORM */}
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            {/* FULL NAME */}
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
-              <label className="block text-sm font-bold mb-2">Full Name</label>
-
+              <label className="block text-sm font-bold mb-1.5">Full Name</label>
               <input
                 type="text"
                 placeholder="Enter your full name"
                 {...register("fullName")}
-                className="w-full px-5 py-4 rounded-xl bg-[#FAF3E1] border border-[#F5E7C6] outline-none focus:border-[#FA8112] transition"
+                className="w-full px-5 py-3.5 rounded-xl bg-[#FAF3E1] border border-[#F5E7C6] outline-none focus:border-[#FA8112] transition"
               />
-
               {errors.fullName && (
-                <p className="text-red-500 text-sm mt-2">
+                <p className="text-red-500 text-sm mt-1">
                   {errors.fullName.message}
                 </p>
               )}
             </div>
 
-            {/* EMAIL */}
             <div>
-              <label className="block text-sm font-bold mb-2">
+              <label className="block text-sm font-bold mb-1.5">
                 Email Address
               </label>
-
               <input
                 type="email"
                 placeholder="you@example.com"
                 {...register("email")}
-                className="w-full px-5 py-4 rounded-xl bg-[#FAF3E1] border border-[#F5E7C6] outline-none focus:border-[#FA8112] transition"
+                className="w-full px-5 py-3.5 rounded-xl bg-[#FAF3E1] border border-[#F5E7C6] outline-none focus:border-[#FA8112] transition"
               />
-
               {errors.email && (
-                <p className="text-red-500 text-sm mt-2">
+                <p className="text-red-500 text-sm mt-1">
                   {errors.email.message}
                 </p>
               )}
             </div>
 
-            {/* PASSWORD */}
             <div>
-              <label className="block text-sm font-bold mb-2">Password</label>
-
+              <label className="block text-sm font-bold mb-1.5">Password</label>
               <input
                 type="password"
-                placeholder="Create a password"
+                placeholder="Min 8 chars (upper, lower, number, symbol)"
                 {...register("password")}
-                className="w-full px-5 py-4 rounded-xl bg-[#FAF3E1] border border-[#F5E7C6] outline-none focus:border-[#FA8112] transition"
+                className="w-full px-5 py-3.5 rounded-xl bg-[#FAF3E1] border border-[#F5E7C6] outline-none focus:border-[#FA8112] transition"
               />
-
               {errors.password && (
-                <p className="text-red-500 text-sm mt-2">
+                <p className="text-red-500 text-sm mt-1">
                   {errors.password.message}
                 </p>
               )}
             </div>
 
-            {/* CONFIRM PASSWORD */}
             <div>
-              <label className="block text-sm font-bold mb-2">
+              <label className="block text-sm font-bold mb-1.5">
                 Confirm Password
               </label>
-
               <input
                 type="password"
                 placeholder="Re-enter your password"
                 {...register("confirmPassword")}
-                className="w-full px-5 py-4 rounded-xl bg-[#FAF3E1] border border-[#F5E7C6] outline-none focus:border-[#FA8112] transition"
+                className="w-full px-5 py-3.5 rounded-xl bg-[#FAF3E1] border border-[#F5E7C6] outline-none focus:border-[#FA8112] transition"
               />
-
               {errors.confirmPassword && (
-                <p className="text-red-500 text-sm mt-2">
+                <p className="text-red-500 text-sm mt-1">
                   {errors.confirmPassword.message}
                 </p>
               )}
             </div>
 
-            {/* SUBMIT */}
+            <div>
+              <label className="block text-sm font-bold mb-1.5">
+                Profile Picture (optional)
+              </label>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(e) => setProfileFile(e.target.files?.[0] || null)}
+                className="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-[#FAF3E1] file:text-[#222222] hover:file:bg-[#F5E7C6]"
+              />
+            </div>
+
             <button
               type="submit"
               disabled={isSubmitting}
@@ -212,7 +222,6 @@ function Register({ onLogin }) {
             </button>
           </form>
 
-          {/* LOGIN LINK */}
           <p className="text-center text-sm text-[#222222]/60 mt-7">
             Already have an account?
             <button

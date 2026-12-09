@@ -1,7 +1,8 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { getPermissionsForRole, normalizeRole } = require("../config/permissions");
 
-const protect = async (req, res, next) => {
+const protect = async (req, _res, next) => {
   try {
     const authHeader = req.headers.authorization;
     let token = null;
@@ -31,13 +32,32 @@ const protect = async (req, res, next) => {
       throw error;
     }
 
-    if (!user.isActive) {
+    if (user.status === "suspended") {
+      const error = new Error(
+        user.suspendedReason
+          ? `Your account has been suspended: ${user.suspendedReason}`
+          : "Your account has been suspended."
+      );
+      error.statusCode = 403;
+      throw error;
+    }
+
+    if (!user.isActive || user.status === "inactive") {
       const error = new Error("Your account has been deactivated.");
       error.statusCode = 403;
       throw error;
     }
 
     req.user = user;
+    req.userRole = normalizeRole(user.role);
+    req.permissions = getPermissionsForRole(req.userRole);
+    req.sessionId = decoded.sid || null;
+
+    // Best-effort lastActiveAt update without blocking request
+    User.updateOne({ _id: user._id }, { $set: { lastActiveAt: new Date() } }).catch(
+      () => {}
+    );
+
     next();
   } catch (error) {
     if (

@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { ensureSingleAdmin } = require("./seedAdmin");
 
 const connectDB = async () => {
   const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
@@ -21,6 +22,7 @@ const connectDB = async () => {
       serverSelectionTimeoutMS: 10000,
     });
     console.log(`MongoDB connected: ${conn.connection.db.databaseName}`);
+    await ensureSingleAdmin();
   } catch (error) {
     console.error("Error connecting to MongoDB:", error.message);
   }

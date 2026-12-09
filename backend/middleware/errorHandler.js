@@ -1,7 +1,24 @@
 const multer = require("multer");
+const logger = require("../config/logger");
 
-const errorHandler = (err, _req, res, _next) => {
+const errorHandler = (err, req, res, _next) => {
   if (!err) return;
+
+  const logError = (statusCode, msg) => {
+    const logData = {
+      method: req?.method,
+      url: req?.originalUrl,
+      statusCode,
+      message: msg,
+      userId: req?.user?._id?.toString() || "Guest",
+      stack: err.stack,
+    };
+    if (statusCode >= 500) {
+      logger.error("Application error", logData);
+    } else {
+      logger.warn("Request error", logData);
+    }
+  };
 
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
     return res.status(400).json({
@@ -52,9 +69,13 @@ const errorHandler = (err, _req, res, _next) => {
   }
 
   const status = err.statusCode || err.status || 500;
+  const responseMessage =
+    status >= 500 ? "Internal Server Error" : err.message || "Request failed";
+  logError(status, err.message || responseMessage);
+
   return res.status(status).json({
     success: false,
-    message: status >= 500 ? "Internal Server Error" : err.message || "Request failed",
+    message: responseMessage,
   });
 };
 

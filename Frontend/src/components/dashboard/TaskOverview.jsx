@@ -36,6 +36,7 @@ function TaskOverview({
   onDeleteTask,
   busyTaskId = null,
   searchQuery = "",
+  isAdmin = false,
 }) {
   const [statusFilter, setStatusFilter] = useState("All");
   const [showAll, setShowAll] = useState(false);
@@ -116,14 +117,20 @@ function TaskOverview({
       return;
     }
 
-    const ok = await onUpdateTask?.(editingTask._id, {
-      title: editingTask.title,
-      description: editingTask.description,
-      assignedTo: editingTask.assignedTo,
-      priority: editingTask.priority,
-      dueDate: editingTask.dueDate,
-      status: editingTask.status,
-    });
+    const payload = isAdmin
+      ? {
+          title: editingTask.title,
+          description: editingTask.description,
+          assignedTo: editingTask.assignedTo,
+          priority: editingTask.priority,
+          dueDate: editingTask.dueDate,
+          status: editingTask.status,
+        }
+      : {
+          status: editingTask.status,
+        };
+
+    const ok = await onUpdateTask?.(editingTask._id, payload);
 
     if (ok) {
       setEditingTask(null);
@@ -239,7 +246,16 @@ function TaskOverview({
           className="mx-6 mb-6 rounded-2xl border border-[#F5E7C6] bg-[#FAF3E1]/60 p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#222222]">Edit Task</h3>
+            <div>
+              <h3 className="text-sm font-bold text-[#222222]">
+                {isAdmin ? "Edit Task" : "Update Task Status"}
+              </h3>
+              {!isAdmin && (
+                <p className="text-xs text-gray-500">
+                  You can update the task status (Pending, In Progress, or Completed).
+                </p>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => setEditingTask(null)}
@@ -259,16 +275,20 @@ function TaskOverview({
             <input
               type="text"
               value={editingTask.title}
+              disabled={!isAdmin}
               onChange={(e) =>
                 setEditingTask((prev) => ({ ...prev, title: e.target.value }))
               }
               placeholder="Task Title"
-              className="rounded-xl border border-[#F5E7C6] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112]"
+              className={`rounded-xl border border-[#F5E7C6] px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112] ${
+                !isAdmin ? "bg-gray-100 text-gray-500 cursor-not-allowed" : "bg-white"
+              }`}
             />
 
             <input
               type="text"
               value={editingTask.assignedTo}
+              disabled={!isAdmin}
               onChange={(e) =>
                 setEditingTask((prev) => ({
                   ...prev,
@@ -276,21 +296,27 @@ function TaskOverview({
                 }))
               }
               placeholder="Assigned Employee/User"
-              className="rounded-xl border border-[#F5E7C6] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112]"
+              className={`rounded-xl border border-[#F5E7C6] px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112] ${
+                !isAdmin ? "bg-gray-100 text-gray-500 cursor-not-allowed" : "bg-white"
+              }`}
             />
 
             <input
               type="date"
               value={editingTask.dueDate}
+              disabled={!isAdmin}
               onChange={(e) =>
                 setEditingTask((prev) => ({ ...prev, dueDate: e.target.value }))
               }
-              className="rounded-xl border border-[#F5E7C6] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112]"
+              className={`rounded-xl border border-[#F5E7C6] px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112] ${
+                !isAdmin ? "bg-gray-100 text-gray-500 cursor-not-allowed" : "bg-white"
+              }`}
             />
 
             <input
               type="text"
               value={editingTask.description}
+              disabled={!isAdmin}
               onChange={(e) =>
                 setEditingTask((prev) => ({
                   ...prev,
@@ -298,18 +324,23 @@ function TaskOverview({
                 }))
               }
               placeholder="Description"
-              className="sm:col-span-2 lg:col-span-1 rounded-xl border border-[#F5E7C6] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112]"
+              className={`sm:col-span-2 lg:col-span-1 rounded-xl border border-[#F5E7C6] px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112] ${
+                !isAdmin ? "bg-gray-100 text-gray-500 cursor-not-allowed" : "bg-white"
+              }`}
             />
 
             <select
               value={editingTask.priority}
+              disabled={!isAdmin}
               onChange={(e) =>
                 setEditingTask((prev) => ({
                   ...prev,
                   priority: e.target.value,
                 }))
               }
-              className="rounded-xl border border-[#F5E7C6] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112]"
+              className={`rounded-xl border border-[#F5E7C6] px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112] ${
+                !isAdmin ? "bg-gray-100 text-gray-500 cursor-not-allowed" : "bg-white"
+              }`}
             >
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
@@ -321,7 +352,7 @@ function TaskOverview({
               onChange={(e) =>
                 setEditingTask((prev) => ({ ...prev, status: e.target.value }))
               }
-              className="rounded-xl border border-[#F5E7C6] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#FA8112]"
+              className="rounded-xl border-2 border-[#FA8112] bg-white px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-[#FA8112]"
             >
               <option value="Pending">Pending</option>
               <option value="In Progress">In Progress</option>
@@ -406,9 +437,17 @@ function TaskOverview({
                       className="hover:bg-[#FAF3E1]/50 transition"
                     >
                       <td className="px-6 py-5">
-                        <p className="font-semibold text-[#222222]">
-                          {task.title}
-                        </p>
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold text-[#222222]">
+                            {task.title}
+                          </p>
+                          {(task.createdByRole === "admin" ||
+                            task.createdByRole === "super_admin") && (
+                            <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold">
+                              Admin Task
+                            </span>
+                          )}
+                        </div>
                         {task.description && (
                           <p className="text-xs text-gray-400 mt-0.5 line-clamp-1">
                             {task.description}
@@ -469,14 +508,18 @@ function TaskOverview({
                         >
                           Edit
                         </button>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => onDeleteTask?.(task._id)}
-                          className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 transition disabled:opacity-60"
-                        >
-                          Delete
-                        </button>
+                        {(isAdmin ||
+                          (task.createdByRole !== "admin" &&
+                            task.createdByRole !== "super_admin")) && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => onDeleteTask?.(task._id)}
+                            className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 transition disabled:opacity-60"
+                          >
+                            Delete
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
