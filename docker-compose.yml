@@ -17,12 +17,9 @@ services:
     build:
       context: ./Frontend
       dockerfile: Dockerfile
-      args:
-        VITE_BACKEND_API_URL: ${VITE_BACKEND_API_URL:-http://localhost:5000/api}
     container_name: pulsework-frontend
     ports:
-      - "8080:3000"
+      - "8080:8080"
     depends_on:
       - backend
     restart: unless-stopped
-

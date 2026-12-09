@@ -1,8 +1,11 @@
 node_modules
 npm-debug.log
 .env
-logs
-uploads
-tests
+.env.*
+!.env.example
 .git
-
+.gitignore
+coverage
+logs
+*.log
+.DS_Store

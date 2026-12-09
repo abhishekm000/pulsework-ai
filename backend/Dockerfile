@@ -1,19 +1,39 @@
+# --------------------------------------
+# Base Node.js Image
+# --------------------------------------
 FROM node:22-alpine
 
+# --------------------------------------
+# Set Working Directory
+# --------------------------------------
 WORKDIR /app
 
-# Install production dependencies only
+# --------------------------------------
+# Copy Package Files
+# --------------------------------------
 COPY package*.json ./
+
+# --------------------------------------
+# Install Dependencies
+# --------------------------------------
 RUN npm ci --omit=dev
 
-# Copy backend source code
+# --------------------------------------
+# Copy Backend Source Code
+# --------------------------------------
 COPY . .
 
-# Ensure runtime directories exist
-RUN mkdir -p logs uploads
-
+# --------------------------------------
+# Set Environment
+# --------------------------------------
 ENV NODE_ENV=production
-EXPOSE 5000
 
+# --------------------------------------
+# Expose Application Port
+# --------------------------------------
+EXPOSE 3000
+
+# --------------------------------------
+# Start Backend Server
+# --------------------------------------
 CMD ["npm", "start"]
-
