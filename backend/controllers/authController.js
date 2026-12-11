@@ -12,7 +12,11 @@ const {
   generateVerificationToken,
 } = require("../utils/generateToken");
 const { getPermissionsForRole, isAdminRole, ROLES } = require("../config/permissions");
-const { ensureSingleAdmin, SINGLE_ADMIN_EMAIL } = require("../config/seedAdmin");
+const {
+  ensureSingleAdmin,
+  SINGLE_ADMIN_EMAIL,
+  SUPER_ADMIN_EMAIL,
+} = require("../config/seedAdmin");
 const { recordAuditLog } = require("../utils/auditLogger");
 const {
   sendVerificationEmail,
@@ -277,7 +281,7 @@ exports.login = async (req, res, next) => {
     const ua = req.headers["user-agent"] || "Unknown";
     const { deviceName } = parseUserAgent(ua);
 
-    if (email === SINGLE_ADMIN_EMAIL) {
+    if (email === SINGLE_ADMIN_EMAIL || email === SUPER_ADMIN_EMAIL) {
       await ensureSingleAdmin();
     }
 
